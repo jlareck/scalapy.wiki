@@ -17,13 +17,14 @@ The name Scala comes from the word scalable, and true to that name, the Scala la
 
 ## Progress
 
-### Week 1 - 4 (7 June - 28 June)
+### Week 1 - 3 (7 June - 28 June)
 #### Issue: https://github.com/shadaj/scalapy/issues/188
 #### Pull request with implementation: https://github.com/shadaj/scalapy/pull/194
 
 As a warm-up task, I have implemented support for bracket syntax to facades by introducing new annotation and using Scala 2 macros. The annotation `@PyBracketAccess` can be used on methods to mark them as representing indexing into the Python object using brackets in Python syntax. The target method must have one (to read the value) or two parameters (to update the value).
 
-### Week 4 - 9 (28 June - 2 Aug)
+### Week 4 - 8 (28 June - 2 Aug)
 In the 4th week, I started porting facades methods. This week I stuck a little bit with accessing enclosing parameters but also on this week there was introduced a new example that shows how to access enclosing parameters. Then in 5 and 6th weeks I had issues with understanding how to construct ASTs for `selectDynamic` and `applyDynamic` methods, but hopefully Anatolii explained the basics of constructing ASTs in Scala 3 using its _Reflection API_ . And on the next week, I implemented AST for `selectDynamic` method and tried to implement it for `applyDynamic`. But during implementing AST for `applyDynamic` there was an issue with passing sequence of elements as `varargs` into AST. The problem was that Reflection API doesn't contain an interface for transforming arguments sequence to `varargs` term. But I found in this pull request https://github.com/lampepfl/dotty/pull/10729 that varargs can be represented as `Typed(Inlined(EmptyTree, List(), Repeated(elems, _)), _)` and this construct of AST for varargs really works. I also created a [pull request](https://github.com/lampepfl/dotty-macro-examples/pull/21/files) to the dotty-macro-examples repository with the example of how to pass sequence of parameters as varargs into the AST.
 
-
+### Week 9 - 11 (2 Aug - 23 Aug)
+During those weeks, I with my teammate from EPFL have tried to combine the code. As he ported `creator` method and I ported `native_impl` methods we needed to merge our parts. There were several issues with implementing static facades as traits so we decide to create facades as `class` instead of `trait`. After we combined the code and changed `trait`s to `class`es in facades we run the tests and almost all tests passed. We have discovered an issue with running `ThreadStressTest` and possibly the problem is that single abstracts methods are not working in Scala 3, so I decided to rewrite SAM using `Runnable` interface. Also, there was a problem with running `ModuleTest` because `StringModuleStaticFacade` extends `StringModuleFacade` and `StaticModule("string")`, and as we changed facades to `class` and as `StaticModule` was a class. And now we have a situation where `StringModuleStaticFacade` extends two classes. But as traits in Scala 3 have parameters now, I have changed `StaticModule` from `class` to `trait`. And finally, there was test `Reading a sequence of objects preserves original object` in which we discovered problem with duplication of data during converting Python list to Scala sequence.
